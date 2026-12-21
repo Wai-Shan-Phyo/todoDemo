@@ -1,0 +1,78 @@
+package com.todolist.demotodolist.service.impl;
+
+import com.todolist.demotodolist.dto.request.CreateTodoRequest;
+import com.todolist.demotodolist.dto.request.UpdateTodoRequest;
+import com.todolist.demotodolist.dto.response.TodoResponse;
+import com.todolist.demotodolist.entity.Todo;
+import com.todolist.demotodolist.enums.TodoStatus;
+import com.todolist.demotodolist.repository.TodoRepository;
+import com.todolist.demotodolist.service.TodoService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class TodoServiceImpl implements TodoService {
+     private final TodoRepository repository;
+     public TodoServiceImpl(TodoRepository repository){
+         this.repository=repository;
+     }
+
+    @Override
+    public TodoResponse createTodo(CreateTodoRequest request) {
+         Todo todo = new Todo();
+         todo.setTitle(request.getTitle());
+         todo.setDescription(request.getDescription());
+         todo.setPriority(request.getPriority());
+         todo.setStatus(TodoStatus.PENDING);
+         Todo savedTodo = repository.save(todo);
+
+         return mapToResponse(savedTodo);
+    }
+
+    @Override
+    public List<TodoResponse> getAllTodos() {
+        return repository.findAll()
+                 .stream()
+                 .map(this::mapToResponse)
+                 .toList(); // TodoEntity တစ်ခုချင်းစီကို TodoResponse အဖြစ် ပြောင်း|ပြောင်းပြီးသား Data တွေကို List ပြန်လုပ်
+
+    }
+
+    @Override
+    public TodoResponse getTodoById(Long id) {
+         Todo todo = repository.findById(id)
+                 .orElseThrow(()-> new RuntimeException("Todo Not Found " + id));
+        return mapToResponse(todo);
+    }
+
+    @Override
+    public TodoResponse updateTodo(Long id, UpdateTodoRequest request) {
+         Todo todo = repository.findById(id)
+                 .orElseThrow(()->new RuntimeException("Todo Not Found" + id));
+         todo.setTitle(request.getTitle());
+         todo.setPriority(request.getPriority());
+         todo.setDescription(request.getDescription());
+         todo.setStatus(request.getStatus());
+         todo.setDueDate(request.getDueDate());
+          Todo updatedTodo = repository.save(todo);
+         return mapToResponse(updatedTodo);
+    }
+
+    @Override
+    public void deleteTodo(Long id) {
+             Todo todo = repository.findById(id)
+                     .orElseThrow(()-> new RuntimeException("Not Found" + id));
+             repository.delete(todo);
+    }
+    private TodoResponse mapToResponse(Todo todo){
+        TodoResponse todoResponse = new TodoResponse();
+        todoResponse.setId(todo.getId());
+        todoResponse.setTitle(todo.getTitle());
+        todoResponse.setPriority(todo.getPriority());
+        todoResponse.setDueDate(todo.getDueDate());
+        todoResponse.setCreatedAt(todo.getCreatedAt());
+        todoResponse.setUpdatedAt(todo.getUpdatedUp());
+        return  todoResponse;
+    }
+}
