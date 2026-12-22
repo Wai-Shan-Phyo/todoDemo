@@ -25,6 +25,7 @@ public class TodoServiceImpl implements TodoService {
          todo.setDescription(request.getDescription());
          todo.setPriority(request.getPriority());
          todo.setStatus(TodoStatus.PENDING);
+         todo.setDueDate(request.getDueDate());
          Todo savedTodo = repository.save(todo);
 
          return mapToResponse(savedTodo);
@@ -69,10 +70,12 @@ public class TodoServiceImpl implements TodoService {
         TodoResponse todoResponse = new TodoResponse();
         todoResponse.setId(todo.getId());
         todoResponse.setTitle(todo.getTitle());
+        todoResponse.setDescription(todo.getDescription());
         todoResponse.setPriority(todo.getPriority());
+        todoResponse.setStatus(todo.getStatus());
         todoResponse.setDueDate(todo.getDueDate());
         todoResponse.setCreatedAt(todo.getCreatedAt());
-        todoResponse.setUpdatedAt(todo.getUpdatedUp());
+        todoResponse.setUpdatedAt(todo.getUpdatedAt());
         return  todoResponse;
     }
 }

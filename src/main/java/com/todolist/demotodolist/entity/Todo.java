@@ -37,15 +37,15 @@ public class Todo {
 
   private LocalDateTime createdAt;
 
-  private LocalDateTime updatedUp;
+  private LocalDateTime updatedAt;
 
   @PrePersist
   protected void onCreate(){
     createdAt = LocalDateTime.now();
-    updatedUp=LocalDateTime.now();
+    updatedAt=LocalDateTime.now();
   }
   @PreUpdate
   protected void onUpdate() {
-    updatedUp = LocalDateTime.now();
+    updatedAt = LocalDateTime.now();
   }
 }
