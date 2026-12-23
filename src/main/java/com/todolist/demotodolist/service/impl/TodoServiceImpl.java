@@ -5,6 +5,7 @@ import com.todolist.demotodolist.dto.request.UpdateTodoRequest;
 import com.todolist.demotodolist.dto.response.TodoResponse;
 import com.todolist.demotodolist.entity.Todo;
 import com.todolist.demotodolist.enums.TodoStatus;
+import com.todolist.demotodolist.exception.TodoNotFoundException;
 import com.todolist.demotodolist.repository.TodoRepository;
 import com.todolist.demotodolist.service.TodoService;
 import org.springframework.stereotype.Service;
@@ -43,14 +44,17 @@ public class TodoServiceImpl implements TodoService {
     @Override
     public TodoResponse getTodoById(Long id) {
          Todo todo = repository.findById(id)
-                 .orElseThrow(()-> new RuntimeException("Todo Not Found " + id));
+                 .orElseThrow(() ->
+                         new TodoNotFoundException(
+                                 "Todo not found with ID: " + id
+                         ));
         return mapToResponse(todo);
     }
 
     @Override
     public TodoResponse updateTodo(Long id, UpdateTodoRequest request) {
          Todo todo = repository.findById(id)
-                 .orElseThrow(()->new RuntimeException("Todo Not Found" + id));
+                 .orElseThrow(()->new TodoNotFoundException("Todo Not Found" + id));
          todo.setTitle(request.getTitle());
          todo.setPriority(request.getPriority());
          todo.setDescription(request.getDescription());
@@ -63,7 +67,7 @@ public class TodoServiceImpl implements TodoService {
     @Override
     public void deleteTodo(Long id) {
              Todo todo = repository.findById(id)
-                     .orElseThrow(()-> new RuntimeException("Not Found" + id));
+                     .orElseThrow(()-> new TodoNotFoundException("Not Found" + id));
              repository.delete(todo);
     }
     private TodoResponse mapToResponse(Todo todo){
