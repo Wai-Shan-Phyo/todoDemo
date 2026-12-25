@@ -8,7 +8,10 @@ import com.todolist.demotodolist.enums.TodoStatus;
 import com.todolist.demotodolist.exception.TodoNotFoundException;
 import com.todolist.demotodolist.repository.TodoRepository;
 import com.todolist.demotodolist.service.TodoService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -70,6 +73,22 @@ public class TodoServiceImpl implements TodoService {
                      .orElseThrow(()-> new TodoNotFoundException("Not Found" + id));
              repository.delete(todo);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<TodoResponse> getAllTodos(Pageable page) {
+
+        return repository.findAll(page).map(this::mapToResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<TodoResponse> getAllTodoByStats(TodoStatus status, Pageable page) {
+        return repository.findByStatus(status,page).map(this::mapToResponse);
+    }
+
+
+
     private TodoResponse mapToResponse(Todo todo){
         TodoResponse todoResponse = new TodoResponse();
         todoResponse.setId(todo.getId());
